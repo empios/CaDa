@@ -113,7 +113,7 @@ ollama pull gemma4
 ### Step 3: Clone Repository & Build
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/cada.git
+git clone https://github.com/empios/CaDa.git
 cd cada
 
 # Run CADA in development mode (starts Axum backend & Tauri GUI)
