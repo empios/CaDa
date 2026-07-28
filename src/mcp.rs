@@ -7,6 +7,7 @@ use serde_json::Value;
 use crate::settings::{McpServerConfig, SettingsManager};
 
 pub struct McpClient {
+    #[allow(dead_code)]
     pub name: String,
     stdin: Arc<Mutex<ChildStdin>>,
     pending_requests: Arc<Mutex<HashMap<u64, oneshot::Sender<Result<Value, String>>>>>,

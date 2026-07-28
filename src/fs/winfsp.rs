@@ -5,7 +5,7 @@ use winfsp::filesystem::{
     FileSystemContext, FileSecurity, OpenFileInfo, DirBuffer, DirMarker, DirInfo, FileInfo, VolumeInfo, WideNameInfo
 };
 use winfsp::{U16CStr, Result};
-use winfsp::host::{FileSystemHost, VolumeParams};
+use winfsp::host::VolumeParams;
 use windows::Win32::Foundation::{
     STATUS_OBJECT_NAME_NOT_FOUND, STATUS_NOT_A_DIRECTORY, STATUS_FILE_IS_A_DIRECTORY
 };
@@ -742,7 +742,7 @@ impl FileSystemContext for CadaFs {
 
     fn rename(
         &self,
-        context: &Self::FileContext,
+        _context: &Self::FileContext,
         file_name: &U16CStr,
         new_file_name: &U16CStr,
         replace_if_exists: bool,
@@ -835,7 +835,7 @@ impl FileSystemContext for CadaFs {
 }
 
 pub fn mount_vfs(mount_point: &str, db: Arc<crate::db::Database>, storage_dir: std::path::PathBuf, tx: tokio::sync::mpsc::Sender<String>) -> crate::error::Result<()> {
-    let mp = mount_point.to_string();
+    let _mp = mount_point.to_string();
     std::thread::spawn(move || {
         write_debug_log("Starting WinFSP mount on X:");
 

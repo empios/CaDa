@@ -278,6 +278,7 @@ impl Database {
         Ok(ids)
     }
 
+    #[allow(dead_code)]
     pub fn rename(&self, old_path: &str, new_path: &str) -> Result<()> {
         let conn = self.conn.lock().unwrap();
         // First rename the file/directory itself
