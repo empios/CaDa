@@ -3,33 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CADA - Context-Aware Desktop Agent & Local Semantic File System for Windows</title>
+  <title>CADA | Context-Aware Desktop Agent & Local Semantic File System</title>
   <meta name="description" content="100% local, privacy-first desktop assistant and Local Semantic File System (LSFS) for Windows. Powered by Rust, WinFSP, Ollama, and Tauri.">
   <meta name="keywords" content="Rust, Local AI, WinFSP, Semantic Search, Local RAG, Windows Virtual Drive, Privacy First, Ollama, Spotlight">
-  <meta property="og:title" content="CADA - Context-Aware Desktop Agent">
-  <meta property="og:description" content="100% Local Semantic File System & Intelligent AI Agent for Windows.">
-  <meta property="og:type" content="website">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
   <style>
     :root {
-      --bg-dark: #0b0f19;
-      --bg-card: rgba(22, 28, 45, 0.7);
-      --bg-card-hover: rgba(30, 40, 65, 0.85);
-      --accent-blue: #3b82f6;
-      --accent-purple: #8b5cf6;
-      --accent-cyan: #06b6d4;
-      --accent-emerald: #10b981;
-      --text-main: #f3f4f6;
-      --text-muted: #9ca3af;
-      --text-dim: #6b7280;
+      --bg-dark: #030712;
+      --bg-card: rgba(15, 23, 42, 0.65);
+      --bg-card-hover: rgba(30, 41, 59, 0.85);
+      --cyan-neon: #00f2fe;
+      --blue-glow: #4facfe;
+      --purple-neon: #7928ca;
+      --pink-neon: #ff0080;
+      --emerald-neon: #00f5d4;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
       --border-color: rgba(255, 255, 255, 0.08);
-      --glass-border: rgba(255, 255, 255, 0.12);
-      --shadow-glow: 0 0 35px rgba(59, 130, 246, 0.2);
+      --glass-border: rgba(0, 242, 254, 0.2);
+      --glow-shadow: 0 0 40px rgba(0, 242, 254, 0.15);
+      --purple-glow: 0 0 40px rgba(121, 40, 202, 0.25);
     }
 
     * {
@@ -38,32 +37,84 @@
       padding: 0;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-dark);
       color: var(--text-main);
       line-height: 1.6;
       overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated Cyber Grid Background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
       background-image: 
-        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.15) 0%, transparent 40%),
-        radial-gradient(circle at 85% 75%, rgba(139, 92, 246, 0.15) 0%, transparent 40%);
-      background-attachment: fixed;
+        linear-gradient(rgba(0, 242, 254, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 242, 254, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Ambient Glowing Orbs */
+    .glowing-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(120px);
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+      animation: pulseOrb 8s infinite alternate ease-in-out;
+    }
+
+    .orb-1 {
+      top: -10%;
+      left: -10%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, var(--purple-neon), transparent);
+    }
+
+    .orb-2 {
+      bottom: -10%;
+      right: -10%;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, var(--cyan-neon), transparent);
+      animation-delay: -4s;
+    }
+
+    @keyframes pulseOrb {
+      0% { transform: scale(1) translate(0, 0); opacity: 0.3; }
+      100% { transform: scale(1.15) translate(30px, -20px); opacity: 0.5; }
     }
 
     /* Container */
     .container {
-      max-width: 1200px;
+      max-width: 1240px;
       margin: 0 auto;
       padding: 0 24px;
+      position: relative;
+      z-index: 1;
     }
 
-    /* Header / Nav */
+    /* Navbar Header */
     header {
       position: sticky;
       top: 0;
       z-index: 100;
-      backdrop-filter: blur(16px);
-      background: rgba(11, 15, 25, 0.8);
+      backdrop-filter: blur(20px);
+      background: rgba(3, 7, 18, 0.75);
       border-bottom: 1px solid var(--border-color);
       padding: 16px 0;
     }
@@ -81,24 +132,41 @@
       text-decoration: none;
     }
 
-    .brand-icon {
-      font-size: 28px;
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--cyan-neon), var(--purple-neon));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
     }
 
     .brand-name {
       font-family: 'Outfit', sans-serif;
       font-weight: 800;
-      font-size: 22px;
+      font-size: 24px;
       letter-spacing: -0.5px;
       color: #ffffff;
     }
 
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(0, 242, 254, 0.15);
+      color: var(--cyan-neon);
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      padding: 2px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
     .nav-links {
       display: flex;
-      gap: 24px;
+      gap: 32px;
       align-items: center;
       list-style: none;
     }
@@ -107,467 +175,693 @@
       color: var(--text-muted);
       text-decoration: none;
       font-size: 14px;
-      font-weight: 500;
-      transition: color 0.2s;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      position: relative;
     }
 
     .nav-links a:hover {
-      color: var(--accent-blue);
+      color: var(--cyan-neon);
+      text-shadow: 0 0 12px rgba(0, 242, 254, 0.6);
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan-neon), var(--purple-neon));
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
 
     .btn-github {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--glass-border);
-      padding: 8px 16px;
-      border-radius: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
       color: #ffffff;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 14px;
       text-decoration: none;
-      transition: all 0.2s ease;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
     }
 
     .btn-github:hover {
-      background: rgba(255, 255, 255, 0.15);
-      border-color: rgba(255, 255, 255, 0.3);
-      transform: translateY(-1px);
+      background: rgba(0, 242, 254, 0.15);
+      border-color: var(--cyan-neon);
+      transform: translateY(-2px);
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.3);
+    }
+
+    /* Mobile Hamburger Menu */
+    .mobile-menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 26px;
+      cursor: pointer;
     }
 
     /* Hero Section */
     .hero {
-      padding: 100px 0 60px;
+      padding: 90px 0 60px;
       text-align: center;
-      position: relative;
     }
 
-    .badge-pill {
+    .status-badge-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(59, 130, 246, 0.1);
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      padding: 6px 16px;
-      border-radius: 20px;
-      color: var(--accent-blue);
+      gap: 10px;
+      background: rgba(0, 242, 254, 0.08);
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      padding: 8px 20px;
+      border-radius: 30px;
+      color: var(--cyan-neon);
       font-size: 13px;
-      font-weight: 600;
-      margin-bottom: 24px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 28px;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.15);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-neon);
+      box-shadow: 0 0 10px var(--emerald-neon);
+      animation: pulseDot 1.5s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
     }
 
     .hero-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 56px;
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -1.5px;
+      font-size: 64px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -2px;
       margin-bottom: 24px;
-      background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #ffffff;
     }
 
-    .hero-title span {
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    .gradient-text {
+      background: linear-gradient(135deg, var(--cyan-neon) 0%, var(--blue-glow) 50%, var(--purple-neon) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 20px rgba(0, 242, 254, 0.3));
     }
 
     .hero-subtitle {
-      max-width: 760px;
+      max-width: 820px;
       margin: 0 auto 40px;
-      font-size: 19px;
+      font-size: 20px;
       color: var(--text-muted);
       font-weight: 400;
+      line-height: 1.6;
     }
 
     .hero-cta {
       display: flex;
       justify-content: center;
-      gap: 16px;
+      gap: 20px;
       flex-wrap: wrap;
+      margin-bottom: 60px;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+    .btn-cyber-primary {
+      background: linear-gradient(135deg, var(--cyan-neon), var(--purple-neon));
       color: #ffffff;
-      padding: 14px 28px;
-      border-radius: 10px;
-      font-weight: 600;
+      padding: 16px 36px;
+      border-radius: 12px;
+      font-weight: 800;
       font-size: 16px;
       text-decoration: none;
-      box-shadow: var(--shadow-glow);
-      transition: all 0.2s ease;
+      box-shadow: 0 0 35px rgba(0, 242, 254, 0.4);
+      transition: all 0.3s ease;
       border: none;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
     }
 
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 45px rgba(139, 92, 246, 0.4);
+    .btn-cyber-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 0 50px rgba(121, 40, 202, 0.6);
     }
 
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.05);
+    .btn-cyber-secondary {
+      background: rgba(15, 23, 42, 0.8);
       border: 1px solid var(--glass-border);
       color: var(--text-main);
-      padding: 14px 28px;
-      border-radius: 10px;
-      font-weight: 600;
+      padding: 16px 36px;
+      border-radius: 12px;
+      font-weight: 700;
       font-size: 16px;
       text-decoration: none;
-      transition: all 0.2s ease;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(12px);
     }
 
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.25);
+    .btn-cyber-secondary:hover {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: var(--cyan-neon);
+      transform: translateY(-3px);
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.2);
     }
 
-    /* Features Section */
+    /* Interactive Cyber Terminal Preview in Hero */
+    .hero-terminal {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--glass-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.8), var(--glow-shadow);
+      max-width: 900px;
+      margin: 0 auto 100px;
+      text-align: left;
+    }
+
+    .terminal-header {
+      background: rgba(30, 41, 59, 0.8);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-red { background: #ef4444; }
+    .dot-yellow { background: #f59e0b; }
+    .dot-green { background: #10b981; }
+
+    .terminal-title {
+      font-family: 'Fira Code', monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .terminal-body {
+      padding: 24px;
+      font-family: 'Fira Code', monospace;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .prompt-prefix { color: var(--pink-neon); font-weight: 700; }
+    .prompt-cmd { color: var(--cyan-neon); }
+    .prompt-res { color: var(--text-main); }
+    .prompt-source { color: var(--emerald-neon); }
+
+    /* Section Styling */
+    .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
     .section-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 36px;
-      font-weight: 700;
-      text-align: center;
-      margin-bottom: 12px;
-      letter-spacing: -0.5px;
+      font-size: 42px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
     }
 
-    .section-desc {
-      text-align: center;
+    .section-subtitle {
       color: var(--text-muted);
-      font-size: 16px;
-      margin-bottom: 50px;
+      font-size: 18px;
+      max-width: 680px;
+      margin: 0 auto;
     }
 
+    /* Grid Layouts */
     .features-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 24px;
-      margin-bottom: 100px;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 28px;
+      margin-bottom: 120px;
     }
 
     .feature-card {
       background: var(--bg-card);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 32px;
-      transition: all 0.3s ease;
+      border-radius: 20px;
+      padding: 36px;
+      transition: all 0.4s ease;
       position: relative;
-      overflow: hidden;
     }
 
     .feature-card:hover {
       background: var(--bg-card-hover);
-      border-color: var(--glass-border);
-      transform: translateY(-4px);
+      border-color: var(--cyan-neon);
+      transform: translateY(-6px);
+      box-shadow: var(--glow-shadow);
     }
 
-    .feature-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 12px;
-      background: rgba(59, 130, 246, 0.1);
+    .feature-icon-wrapper {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.1), rgba(121, 40, 202, 0.15));
+      border: 1px solid var(--glass-border);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 24px;
-      margin-bottom: 20px;
-      color: var(--accent-blue);
+      font-size: 28px;
+      margin-bottom: 24px;
     }
 
     .feature-card h3 {
       font-family: 'Outfit', sans-serif;
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 700;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      color: #ffffff;
     }
 
     .feature-card p {
       color: var(--text-muted);
-      font-size: 14px;
-      line-height: 1.6;
+      font-size: 15px;
+      line-height: 1.7;
     }
 
-    /* Live Feature Tabs / Preview */
-    .preview-section {
-      background: rgba(15, 23, 42, 0.6);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 40px;
-      margin-bottom: 100px;
-      backdrop-filter: blur(16px);
+    /* Interactive System Showcase Tabs */
+    .showcase-container {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 48px;
+      margin-bottom: 120px;
+      box-shadow: var(--purple-glow);
+      backdrop-filter: blur(20px);
     }
 
-    .tab-buttons {
+    .showcase-tabs {
       display: flex;
       justify-content: center;
-      gap: 12px;
-      margin-bottom: 30px;
+      gap: 16px;
+      margin-bottom: 40px;
       flex-wrap: wrap;
     }
 
     .tab-btn {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.04);
       border: 1px solid var(--border-color);
-      padding: 10px 20px;
-      border-radius: 8px;
+      padding: 12px 24px;
+      border-radius: 10px;
       color: var(--text-muted);
-      font-weight: 600;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: linear-gradient(135deg, var(--cyan-neon), var(--purple-neon));
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.4);
+    }
+
+    .tab-panel {
+      display: none;
+      background: #030712;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 32px;
+      font-family: 'Fira Code', monospace;
       font-size: 14px;
+      line-height: 1.8;
+      color: #f1f5f9;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Installation Quickstart Cards */
+    .install-step-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px 32px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .install-step-title {
+      font-weight: 700;
+      font-size: 16px;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    .install-code-line {
+      font-family: 'Fira Code', monospace;
+      color: var(--emerald-neon);
+      font-size: 14px;
+    }
+
+    .btn-copy {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
-    .tab-btn.active, .tab-btn:hover {
-      background: var(--accent-blue);
-      border-color: var(--accent-blue);
-      color: #ffffff;
-    }
-
-    .tab-content-panel {
-      display: none;
-      background: #0f172a;
-      border: 1px solid var(--glass-border);
-      border-radius: 12px;
-      padding: 24px;
-      font-family: 'Fira Code', monospace;
-      font-size: 13px;
-      color: #e2e8f0;
-      line-height: 1.7;
-    }
-
-    .tab-content-panel.active {
-      display: block;
-    }
-
-    .code-keyword { color: #f472b6; }
-    .code-string { color: #a5f3fc; }
-    .code-comment { color: #64748b; font-style: italic; }
-    .code-func { color: #60a5fa; }
-
-    /* Code Snippet Box */
-    .install-box {
-      background: #0f172a;
-      border: 1px solid var(--glass-border);
-      border-radius: 12px;
-      padding: 20px;
-      font-family: 'Fira Code', monospace;
-      font-size: 14px;
-      margin-bottom: 24px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .install-cmd {
-      color: var(--accent-emerald);
-    }
-
-    /* Architecture Section */
-    .arch-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 16px;
-      padding: 32px;
-      margin-bottom: 100px;
-      text-align: center;
+    .btn-copy:hover {
+      background: var(--cyan-neon);
+      color: #030712;
+      font-weight: 800;
     }
 
     /* Footer */
     footer {
       border-top: 1px solid var(--border-color);
-      padding: 40px 0;
+      padding: 50px 0;
       text-align: center;
       color: var(--text-dim);
       font-size: 14px;
+      background: rgba(3, 7, 18, 0.9);
     }
 
     footer a {
-      color: var(--text-muted);
+      color: var(--cyan-neon);
       text-decoration: none;
+      font-weight: 600;
     }
 
     footer a:hover {
-      color: var(--accent-blue);
+      text-decoration: underline;
     }
 
     @media (max-width: 768px) {
-      .hero-title { font-size: 38px; }
-      .hero-subtitle { font-size: 16px; }
+      .hero-title { font-size: 42px; }
+      .hero-subtitle { font-size: 17px; }
       .nav-links { display: none; }
+      .mobile-menu-toggle { display: block; }
+      .nav-links.mobile-open {
+        display: flex;
+        flex-direction: column;
+        position: absolute;
+        top: 70px;
+        left: 0;
+        width: 100%;
+        background: #030712;
+        padding: 24px;
+        border-bottom: 1px solid var(--border-color);
+      }
+      .install-step-card { flex-direction: column; align-items: flex-start; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Header -->
+  <!-- Ambient Glow Orbs -->
+  <div class="glowing-orb orb-1"></div>
+  <div class="glowing-orb orb-2"></div>
+
+  <!-- Header Navigation -->
   <header>
     <div class="container nav-wrapper">
       <a href="#" class="brand">
-        <span class="brand-icon">🧠</span>
+        <div class="brand-logo">🧠</div>
         <span class="brand-name">CADA</span>
+        <span class="brand-tag">v0.1.0</span>
       </a>
-      <ul class="nav-links">
+
+      <button class="mobile-menu-toggle" id="menu-toggle" aria-label="Toggle menu">☰</button>
+
+      <ul class="nav-links" id="nav-links">
         <li><a href="#features">Features</a></li>
+        <li><a href="#agent">Agent Mode</a></li>
         <li><a href="#architecture">Architecture</a></li>
         <li><a href="#installation">Installation</a></li>
-        <li><a href="#agent">Agent Mode</a></li>
       </ul>
-      <a href="https://github.com/empios/CaDa" target="_blank" class="btn-github">
-        <svg height="18" width="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
-        GitHub
-      </a>
+
+      <div class="nav-actions">
+        <a href="https://github.com/empios/CaDa" target="_blank" class="btn-github">
+          <svg height="18" width="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          GitHub Repo
+        </a>
+      </div>
     </div>
   </header>
 
-  <!-- Hero -->
+  <!-- Hero Section -->
   <section class="hero container">
-    <div class="badge-pill">
-      <span>✨ 100% Local & Privacy-First</span> • Windows Virtual Drive (X:\)
+    <div class="status-badge-pill">
+      <div class="status-dot"></div>
+      <span>100% LOCAL PRIVACY FIRST</span> • Windows Virtual Drive (X:\)
     </div>
+
     <h1 class="hero-title">
-      Context-Aware <span>Desktop Agent</span>
+      Context-Aware <br>
+      <span class="gradient-text">Desktop Agent & LSFS</span>
     </h1>
+
     <p class="hero-subtitle">
-      Transform your Windows file system into an intelligent knowledge graph. Search by intent, ask questions over your local documents, and execute autonomous file operations safely with zero cloud dependence.
+      Transform your static Windows files into an intelligent, queryable knowledge network. Mounts natively as drive <code>X:\</code>. Search by intent, ask RAG questions over your local documents, and execute autonomous file agent tasks with 0 cloud calls.
     </p>
+
     <div class="hero-cta">
-      <a href="https://github.com/empios/CaDa" target="_blank" class="btn-primary">View on GitHub</a>
-      <a href="#installation" class="btn-secondary">Quick Start Guide</a>
+      <a href="https://github.com/empios/CaDa" target="_blank" class="btn-cyber-primary">
+        <span>Explore GitHub</span> ➔
+      </a>
+      <a href="#installation" class="btn-cyber-secondary">Quickstart Guide</a>
+    </div>
+
+    <!-- Terminal Mockup Overlay -->
+    <div class="hero-terminal">
+      <div class="terminal-header">
+        <div class="terminal-dots">
+          <div class="dot dot-red"></div>
+          <div class="dot dot-yellow"></div>
+          <div class="dot dot-green"></div>
+        </div>
+        <div class="terminal-title">CADA Spotlight Console (Local AI Engine)</div>
+      </div>
+      <div class="terminal-body">
+        <div><span class="prompt-prefix">cada@system:~$</span> <span class="prompt-cmd">cada-daemon --mount X:\ --fts5 --ollama gemma4</span></div>
+        <div><span class="prompt-source">[SUCCESS] Virtual Drive mounted at X:\ via WinFSP Driver</span></div>
+        <div><span class="prompt-source">[INDEXER] Indexed 1,420 local documents + Windows Media OCR</span></div>
+        <br>
+        <div><span class="prompt-prefix">spotlight></span> <span class="prompt-cmd">/agent Rename all invoice scans in Inbox to start with FAKTURA_2026_</span></div>
+        <div><span class="prompt-res">🤖 Agent proposed 3 operations (Verification step required):</span></div>
+        <div>&nbsp;&nbsp;✔ <span style="color:#00f2fe">scan_01.pdf</span> ➔ <span style="color:#00f5d4">FAKTURA_2026_Electric.pdf</span></div>
+        <div>&nbsp;&nbsp;✔ <span style="color:#00f2fe">doc_tax.pdf</span> ➔ <span style="color:#00f5d4">FAKTURA_2026_Tax.pdf</span></div>
+      </div>
     </div>
   </section>
 
   <!-- Features Grid -->
   <section id="features" class="container">
-    <h2 class="section-title">Built for Performance & Privacy</h2>
-    <p class="section-desc">Powered by Rust, WinFSP, SQLite FTS5, Ollama, and Tauri.</p>
+    <div class="section-header">
+      <h2 class="section-title">Engineered For Absolute Privacy & Speed</h2>
+      <p class="section-subtitle">A high-performance local AI assistant built directly into the Windows Kernel ecosystem.</p>
+    </div>
 
     <div class="features-grid">
-      <!-- Card 1 -->
+      <!-- Feature 1 -->
       <div class="feature-card">
-        <div class="feature-icon">📂</div>
-        <h3>Virtual File System (LSFS)</h3>
-        <p>Mounts natively as drive <code>X:\</code> using WinFSP. Automatically indexes documents, extracts text via Windows Media OCR, and embeds images using local CLIP models.</p>
+        <div class="feature-icon-wrapper">📂</div>
+        <h3>Virtual Semantic File System</h3>
+        <p>Mounts drive <code>X:\</code> via WinFSP in Windows user space. Automatically extracts text using Windows Media OCR, office parsers, and local CLIP vision models.</p>
       </div>
 
-      <!-- Card 2 -->
+      <!-- Feature 2 -->
       <div class="feature-card">
-        <div class="feature-icon">🔍</div>
-        <h3>Dual Hybrid Search</h3>
-        <p>Merges full-text keyword precision (SQLite FTS5 with diacritic removal) and vector cosine similarity using Reciprocal Rank Fusion (RRF) and Maximal Marginal Relevance (MMR).</p>
+        <div class="feature-icon-wrapper">⚡</div>
+        <h3>Dual Hybrid Search Engine</h3>
+        <p>Combines exact FTS5 keyword indexing (with diacritic removal) and vector cosine similarity using Reciprocal Rank Fusion (RRF) and Maximal Marginal Relevance (MMR).</p>
       </div>
 
-      <!-- Card 3 -->
+      <!-- Feature 3 -->
       <div class="feature-card">
-        <div class="feature-icon">🧠</div>
+        <div class="feature-icon-wrapper">🧠</div>
         <h3>Behavioral Memory</h3>
-        <p>Tracks file interaction telemetry in real-time, logs natural language content diff summaries, and learns your daily work patterns to surface relevant files proactively.</p>
+        <p>Tracks real-time file telemetry, computes content diff versioning, and learns your daily workflow habits to suggest relevant files proactively.</p>
       </div>
 
-      <!-- Card 4 -->
+      <!-- Feature 4 -->
       <div class="feature-card">
-        <div class="feature-icon">🚀</div>
+        <div class="feature-icon-wrapper">🚀</div>
         <h3>Spotlight UI & Local RAG</h3>
-        <p>Lightweight macOS-style Spotlight search bar built with Tauri. Query local LLMs (<code>gemma4</code> via Ollama) over your personal document base with live token speeds.</p>
+        <p>macOS Spotlight-style floating search bar built with Tauri. Ask questions directly to local Ollama LLMs (<code>gemma4</code>) with real-time generation metrics.</p>
       </div>
 
-      <!-- Card 5 -->
+      <!-- Feature 5 -->
       <div class="feature-card">
-        <div class="feature-icon">🎙️</div>
+        <div class="feature-icon-wrapper">🎙️</div>
         <h3>Whisper Voice Search</h3>
-        <p>Speak your search queries directly. Features local Whisper-tiny speech-to-text audio transcription via Base64 streaming, ensuring complete privacy.</p>
+        <p>Speak queries naturally with integrated local Whisper-tiny speech recognition via Base64 audio streaming directly into the search overlay.</p>
       </div>
 
-      <!-- Card 6 -->
-      <div class="feature-card">
-        <div class="feature-icon">🤖</div>
+      <!-- Feature 6 -->
+      <div class="feature-card" id="agent">
+        <div class="feature-icon-wrapper">🤖</div>
         <h3>Autonomous Agent Mode</h3>
-        <p>Prefix queries with <code>/agent</code> to execute complex mass operations (renaming, tagging, deleting) with a safe two-step human approval workflow.</p>
+        <p>Prefix prompts with <code>/agent</code> to trigger autonomous LLM file operations (renaming, tagging, deleting) backed by a safe human verification step.</p>
       </div>
     </div>
   </section>
 
-  <!-- Interactive Interactive Preview -->
-  <section class="container">
-    <div class="preview-section">
-      <h2 class="section-title" style="margin-bottom: 24px;">System Modes & Workflows</h2>
-      <div class="tab-buttons">
-        <button class="tab-btn active" onclick="showTab('tab-agent')">🤖 Agent Mode (/agent)</button>
-        <button class="tab-btn" onclick="showTab('tab-rag')">🧠 Local RAG Q&A</button>
-        <button class="tab-btn" onclick="showTab('tab-vfs')">📁 Virtual Drive (X:\)</button>
+  <!-- Showcase Section -->
+  <section id="architecture" class="container">
+    <div class="showcase-container">
+      <div class="section-header">
+        <h2 class="section-title">Interactive System Workflows</h2>
+        <p class="section-subtitle">Click below to preview CADA's core execution environments.</p>
       </div>
 
-      <!-- Tab 1 -->
-      <div id="tab-agent" class="tab-content-panel active">
-        <span class="code-comment">// Input command in Spotlight overlay:</span><br>
-        <span class="code-keyword">/agent</span> Rename all invoice files to start with INVOICE_2026_<br><br>
-        <span class="code-comment">// CADA Agent Proposal (Two-Step Human Review):</span><br>
+      <div class="showcase-tabs">
+        <button class="tab-btn active" onclick="switchShowcase('agent-tab', this)">🤖 Agent Mode (/agent)</button>
+        <button class="tab-btn" onclick="switchShowcase('rag-tab', this)">🧠 Local RAG Q&A</button>
+        <button class="tab-btn" onclick="switchShowcase('vfs-tab', this)">📁 Virtual Disk Hierarchy</button>
+      </div>
+
+      <div id="agent-tab" class="tab-panel active">
+        <span class="prompt-prefix">// Input prompt:</span><br>
+        <span class="prompt-cmd">/agent Move all PDF documents related to taxes to tag 'Podatki'</span><br><br>
+        <span class="prompt-res">// Proposed Actions (Human Verification Required):</span><br>
         [<br>
-        &nbsp;&nbsp;{ <span class="code-string">"action"</span>: <span class="code-string">"rename"</span>, <span class="code-string">"id"</span>: 104, <span class="code-string">"old"</span>: <span class="code-string">"scan_01.pdf"</span>, <span class="code-string">"new"</span>: <span class="code-string">"INVOICE_2026_Electric.pdf"</span> },<br>
-        &nbsp;&nbsp;{ <span class="code-string">"action"</span>: <span class="code-string">"rename"</span>, <span class="code-string">"id"</span>: 105, <span class="code-string">"old"</span>: <span class="code-string">"doc_tax.pdf"</span>, <span class="code-string">"new"</span>: <span class="code-string">"INVOICE_2026_Tax.pdf"</span> }<br>
+        &nbsp;&nbsp;{ "action": "tag", "id": 402, "old_name": "PIT_2025.pdf", "new_tag": "Podatki" },<br>
+        &nbsp;&nbsp;{ "action": "tag", "id": 409, "old_name": "Tax_Receipt.pdf", "new_tag": "Podatki" }<br>
         ]<br><br>
-        <span class="code-func">✔ Click 'Wykonaj Zmiany' to execute on virtual disk</span>
+        <span style="color:var(--emerald-neon)">✔ Click 'Wykonaj Zmiany' to execute on physical storage.</span>
       </div>
 
-      <!-- Tab 2 -->
-      <div id="tab-rag" class="tab-content-panel">
-        <span class="code-comment">// Query: What were the key conclusions of the Q2 Financial Summary?</span><br><br>
-        <span class="code-func">🧠 Response from gemma4 (Ollama local):</span><br>
-        The Q2 summary highlights a 24% increase in operating efficiency following the migration to local AI indexing. Key budget allocations were made towards WinFSP storage optimization.<br><br>
-        <span class="code-comment">// Sources: X:\Faktury\Q2_Financial.pdf (Similarity: 0.94)</span>
+      <div id="rag-tab" class="tab-panel">
+        <span class="prompt-prefix">// User Query:</span><br>
+        <span class="prompt-cmd">What was the total invoice cost for June?</span><br><br>
+        <span class="prompt-source">🧠 Response from gemma4 (Ollama Local):</span><br>
+        Based on your indexed invoices in X:\Faktury, the total cost for June 2026 was $3,450.00 across 4 receipts.<br><br>
+        <span class="prompt-prefix">// Referenced Sources:</span> X:\Faktury\Invoice_June_01.pdf, X:\Faktury\June_Utility.pdf
       </div>
 
-      <!-- Tab 3 -->
-      <div id="tab-vfs" class="tab-content-panel">
-        <span class="code-comment">// Virtual File System Hierarchy (Mounted at X:\):</span><br>
+      <div id="vfs-tab" class="tab-panel">
+        <span class="prompt-prefix">// Mounted Virtual Drive Structure (X:\):</span><br>
         X:\<br>
-        ├── 📁 Inbox (Untagged Files)<br>
-        ├── 📁 Faktury (Auto-categorized Invoices)<br>
-        ├── 📁 Notatki (Exported RAG Notes)<br>
-        └── 📁 Projekty (Contextual Workspaces)<br>
+        ├── 📁 Inbox (Untagged files awaiting classification)<br>
+        ├── 📁 Faktury (Auto-tagged Invoice Directory)<br>
+        ├── 📁 Notatki (Exported RAG Notes & Markdown summaries)<br>
+        └── 📁 Podatki (Tax & Financial Documents)<br>
       </div>
     </div>
   </section>
 
-  <!-- Installation Section -->
-  <section id="installation" class="container" style="margin-bottom: 100px;">
-    <h2 class="section-title">Quick Installation & Setup</h2>
-    <p class="section-desc">Get up and running locally in under 3 minutes.</p>
-
-    <div class="install-box">
-      <div>
-        <span class="code-comment"># 1. Clone repository</span><br>
-        <span class="install-cmd">git clone https://github.com/empios/CaDa.git && cd cada</span>
-      </div>
+  <!-- Installation Quickstart -->
+  <section id="installation" class="container" style="margin-bottom: 120px;">
+    <div class="section-header">
+      <h2 class="section-title">Quick Installation & Run</h2>
+      <p class="section-subtitle">Get CADA running locally in minutes.</p>
     </div>
 
-    <div class="install-box">
+    <div class="install-step-card">
       <div>
-        <span class="code-comment"># 2. Run in development mode (Requires WinFSP driver & Rust)</span><br>
-        <span class="install-cmd">cargo tauri dev</span>
+        <div class="install-step-title">1. Clone Repository</div>
+        <div class="install-code-line">git clone https://github.com/empios/CaDa.git && cd cada</div>
       </div>
+      <button class="btn-copy" onclick="copyCmd('git clone https://github.com/empios/CaDa.git && cd cada', this)">Copy</button>
+    </div>
+
+    <div class="install-step-card">
+      <div>
+        <div class="install-step-title">2. Install Driver & Dependencies</div>
+        <div class="install-code-line">Install WinFSP driver from winfsp.dev & start local Ollama service</div>
+      </div>
+      <a href="https://winfsp.dev/rel/" target="_blank" class="btn-copy" style="text-decoration: none;">Download WinFSP</a>
+    </div>
+
+    <div class="install-step-card">
+      <div>
+        <div class="install-step-title">3. Launch CADA Development Server</div>
+        <div class="install-code-line">cargo tauri dev</div>
+      </div>
+      <button class="btn-copy" onclick="copyCmd('cargo tauri dev', this)">Copy</button>
     </div>
   </section>
 
   <!-- Footer -->
   <footer>
     <div class="container">
-      <p>Distributed under the <a href="https://opensource.org/licenses/MIT" target="_blank">MIT License</a>. Built with ❤️ for Local Privacy.</p>
+      <p>Distributed under the <a href="https://opensource.org/licenses/MIT" target="_blank">MIT License</a>. Designed & Built for 100% Local Data Privacy.</p>
     </div>
   </footer>
 
   <script>
-    function showTab(tabId) {
-      document.querySelectorAll('.tab-content-panel').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    // Smooth Mobile Toggle Menu
+    const menuToggle = document.getElementById('menu-toggle');
+    const navLinks = document.getElementById('nav-links');
+
+    menuToggle.addEventListener('click', () => {
+      navLinks.classList.toggle('mobile-open');
+    });
+
+    // Close menu when clicking nav links
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('mobile-open');
+      });
+    });
+
+    // Interactive Showcase Tabs
+    function switchShowcase(panelId, btnEl) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       
-      document.getElementById(tabId).classList.add('active');
-      event.target.classList.add('active');
+      document.getElementById(panelId).classList.add('active');
+      btnEl.classList.add('active');
+    }
+
+    // Copy to Clipboard
+    function copyCmd(text, btn) {
+      navigator.clipboard.writeText(text);
+      const orig = btn.innerText;
+      btn.innerText = 'Copied!';
+      setTimeout(() => { btn.innerText = orig; }, 2000);
     }
   </script>
 </body>
