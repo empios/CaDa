@@ -1,0 +1,51 @@
+{
+  "build": {
+    "distDir": "./frontend",
+    "devPath": "./frontend",
+    "beforeDevCommand": "",
+    "beforeBuildCommand": "",
+    "withGlobalTauri": true
+  },
+  "package": {
+    "productName": "CADA",
+    "version": "0.1.0"
+  },
+  "tauri": {
+    "allowlist": {
+      "all": true
+    },
+    "bundle": {
+      "active": true,
+      "targets": "all",
+      "identifier": "com.cada.app",
+      "icon": [
+        "icons/32x32.png",
+        "icons/128x128.png",
+        "icons/128x128@2x.png",
+        "icons/icon.ico"
+      ]
+    },
+    "systemTray": {
+      "iconPath": "icons/32x32.png",
+      "iconAsTemplate": false
+    },
+    "security": {
+      "csp": null
+    },
+    "windows": [
+      {
+        "title": "CADA Spotlight",
+        "width": 640,
+        "height": 480,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "center": true,
+        "visible": true,
+        "fullscreen": false,
+        "skipTaskbar": true
+      }
+    ]
+  }
+}

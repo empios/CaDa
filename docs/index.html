@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CADA - Context-Aware Desktop Agent & Local Semantic File System for Windows</title>
+  <meta name="description" content="100% local, privacy-first desktop assistant and Local Semantic File System (LSFS) for Windows. Powered by Rust, WinFSP, Ollama, and Tauri.">
+  <meta name="keywords" content="Rust, Local AI, WinFSP, Semantic Search, Local RAG, Windows Virtual Drive, Privacy First, Ollama, Spotlight">
+  <meta property="og:title" content="CADA - Context-Aware Desktop Agent">
+  <meta property="og:description" content="100% Local Semantic File System & Intelligent AI Agent for Windows.">
+  <meta property="og:type" content="website">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&family=Fira+Code:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #0b0f19;
+      --bg-card: rgba(22, 28, 45, 0.7);
+      --bg-card-hover: rgba(30, 40, 65, 0.85);
+      --accent-blue: #3b82f6;
+      --accent-purple: #8b5cf6;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --border-color: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --shadow-glow: 0 0 35px rgba(59, 130, 246, 0.2);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(139, 92, 246, 0.15) 0%, transparent 40%);
+      background-attachment: fixed;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header / Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      background: rgba(11, 15, 25, 0.8);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 0;
+    }
+
+    .nav-wrapper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      font-size: 28px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-name {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-blue);
+    }
+
+    .btn-github {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--glass-border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-github:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 100px 0 60px;
+      text-align: center;
+      position: relative;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 6px 16px;
+      border-radius: 20px;
+      color: var(--accent-blue);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    .hero-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 56px;
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 24px;
+      background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      max-width: 760px;
+      margin: 0 auto 40px;
+      font-size: 19px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .hero-cta {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      color: #ffffff;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 16px;
+      text-decoration: none;
+      box-shadow: var(--shadow-glow);
+      transition: all 0.2s ease;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 45px rgba(139, 92, 246, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 16px;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    /* Features Section */
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 36px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+
+    .section-desc {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 16px;
+      margin-bottom: 50px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 24px;
+      margin-bottom: 100px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 32px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--glass-border);
+      transform: translateY(-4px);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(59, 130, 246, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: var(--accent-blue);
+    }
+
+    .feature-card h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .feature-card p {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* Live Feature Tabs / Preview */
+    .preview-section {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 40px;
+      margin-bottom: 100px;
+      backdrop-filter: blur(16px);
+    }
+
+    .tab-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      padding: 10px 20px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .tab-content-panel {
+      display: none;
+      background: #0f172a;
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 24px;
+      font-family: 'Fira Code', monospace;
+      font-size: 13px;
+      color: #e2e8f0;
+      line-height: 1.7;
+    }
+
+    .tab-content-panel.active {
+      display: block;
+    }
+
+    .code-keyword { color: #f472b6; }
+    .code-string { color: #a5f3fc; }
+    .code-comment { color: #64748b; font-style: italic; }
+    .code-func { color: #60a5fa; }
+
+    /* Code Snippet Box */
+    .install-box {
+      background: #0f172a;
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 20px;
+      font-family: 'Fira Code', monospace;
+      font-size: 14px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .install-cmd {
+      color: var(--accent-emerald);
+    }
+
+    /* Architecture Section */
+    .arch-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 100px;
+      text-align: center;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 40px 0;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+
+    footer a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      color: var(--accent-blue);
+    }
+
+    @media (max-width: 768px) {
+      .hero-title { font-size: 38px; }
+      .hero-subtitle { font-size: 16px; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav-wrapper">
+      <a href="#" class="brand">
+        <span class="brand-icon">🧠</span>
+        <span class="brand-name">CADA</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#agent">Agent Mode</a></li>
+      </ul>
+      <a href="https://github.com/YOUR_USERNAME/cada" target="_blank" class="btn-github">
+        <svg height="18" width="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero container">
+    <div class="badge-pill">
+      <span>✨ 100% Local & Privacy-First</span> • Windows Virtual Drive (X:\)
+    </div>
+    <h1 class="hero-title">
+      Context-Aware <span>Desktop Agent</span>
+    </h1>
+    <p class="hero-subtitle">
+      Transform your Windows file system into an intelligent knowledge graph. Search by intent, ask questions over your local documents, and execute autonomous file operations safely with zero cloud dependence.
+    </p>
+    <div class="hero-cta">
+      <a href="https://github.com/YOUR_USERNAME/cada" target="_blank" class="btn-primary">View on GitHub</a>
+      <a href="#installation" class="btn-secondary">Quick Start Guide</a>
+    </div>
+  </section>
+
+  <!-- Features Grid -->
+  <section id="features" class="container">
+    <h2 class="section-title">Built for Performance & Privacy</h2>
+    <p class="section-desc">Powered by Rust, WinFSP, SQLite FTS5, Ollama, and Tauri.</p>
+
+    <div class="features-grid">
+      <!-- Card 1 -->
+      <div class="feature-card">
+        <div class="feature-icon">📂</div>
+        <h3>Virtual File System (LSFS)</h3>
+        <p>Mounts natively as drive <code>X:\</code> using WinFSP. Automatically indexes documents, extracts text via Windows Media OCR, and embeds images using local CLIP models.</p>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <h3>Dual Hybrid Search</h3>
+        <p>Merges full-text keyword precision (SQLite FTS5 with diacritic removal) and vector cosine similarity using Reciprocal Rank Fusion (RRF) and Maximal Marginal Relevance (MMR).</p>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3>Behavioral Memory</h3>
+        <p>Tracks file interaction telemetry in real-time, logs natural language content diff summaries, and learns your daily work patterns to surface relevant files proactively.</p>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="feature-card">
+        <div class="feature-icon">🚀</div>
+        <h3>Spotlight UI & Local RAG</h3>
+        <p>Lightweight macOS-style Spotlight search bar built with Tauri. Query local LLMs (<code>gemma4</code> via Ollama) over your personal document base with live token speeds.</p>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="feature-card">
+        <div class="feature-icon">🎙️</div>
+        <h3>Whisper Voice Search</h3>
+        <p>Speak your search queries directly. Features local Whisper-tiny speech-to-text audio transcription via Base64 streaming, ensuring complete privacy.</p>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>Autonomous Agent Mode</h3>
+        <p>Prefix queries with <code>/agent</code> to execute complex mass operations (renaming, tagging, deleting) with a safe two-step human approval workflow.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Interactive Preview -->
+  <section class="container">
+    <div class="preview-section">
+      <h2 class="section-title" style="margin-bottom: 24px;">System Modes & Workflows</h2>
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="showTab('tab-agent')">🤖 Agent Mode (/agent)</button>
+        <button class="tab-btn" onclick="showTab('tab-rag')">🧠 Local RAG Q&A</button>
+        <button class="tab-btn" onclick="showTab('tab-vfs')">📁 Virtual Drive (X:\)</button>
+      </div>
+
+      <!-- Tab 1 -->
+      <div id="tab-agent" class="tab-content-panel active">
+        <span class="code-comment">// Input command in Spotlight overlay:</span><br>
+        <span class="code-keyword">/agent</span> Rename all invoice files to start with INVOICE_2026_<br><br>
+        <span class="code-comment">// CADA Agent Proposal (Two-Step Human Review):</span><br>
+        [<br>
+        &nbsp;&nbsp;{ <span class="code-string">"action"</span>: <span class="code-string">"rename"</span>, <span class="code-string">"id"</span>: 104, <span class="code-string">"old"</span>: <span class="code-string">"scan_01.pdf"</span>, <span class="code-string">"new"</span>: <span class="code-string">"INVOICE_2026_Electric.pdf"</span> },<br>
+        &nbsp;&nbsp;{ <span class="code-string">"action"</span>: <span class="code-string">"rename"</span>, <span class="code-string">"id"</span>: 105, <span class="code-string">"old"</span>: <span class="code-string">"doc_tax.pdf"</span>, <span class="code-string">"new"</span>: <span class="code-string">"INVOICE_2026_Tax.pdf"</span> }<br>
+        ]<br><br>
+        <span class="code-func">✔ Click 'Wykonaj Zmiany' to execute on virtual disk</span>
+      </div>
+
+      <!-- Tab 2 -->
+      <div id="tab-rag" class="tab-content-panel">
+        <span class="code-comment">// Query: What were the key conclusions of the Q2 Financial Summary?</span><br><br>
+        <span class="code-func">🧠 Response from gemma4 (Ollama local):</span><br>
+        The Q2 summary highlights a 24% increase in operating efficiency following the migration to local AI indexing. Key budget allocations were made towards WinFSP storage optimization.<br><br>
+        <span class="code-comment">// Sources: X:\Faktury\Q2_Financial.pdf (Similarity: 0.94)</span>
+      </div>
+
+      <!-- Tab 3 -->
+      <div id="tab-vfs" class="tab-content-panel">
+        <span class="code-comment">// Virtual File System Hierarchy (Mounted at X:\):</span><br>
+        X:\<br>
+        ├── 📁 Inbox (Untagged Files)<br>
+        ├── 📁 Faktury (Auto-categorized Invoices)<br>
+        ├── 📁 Notatki (Exported RAG Notes)<br>
+        └── 📁 Projekty (Contextual Workspaces)<br>
+      </div>
+    </div>
+  </section>
+
+  <!-- Installation Section -->
+  <section id="installation" class="container" style="margin-bottom: 100px;">
+    <h2 class="section-title">Quick Installation & Setup</h2>
+    <p class="section-desc">Get up and running locally in under 3 minutes.</p>
+
+    <div class="install-box">
+      <div>
+        <span class="code-comment"># 1. Clone repository</span><br>
+        <span class="install-cmd">git clone https://github.com/YOUR_USERNAME/cada.git && cd cada</span>
+      </div>
+    </div>
+
+    <div class="install-box">
+      <div>
+        <span class="code-comment"># 2. Run in development mode (Requires WinFSP driver & Rust)</span><br>
+        <span class="install-cmd">cargo tauri dev</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <p>Distributed under the <a href="https://opensource.org/licenses/MIT" target="_blank">MIT License</a>. Built with ❤️ for Local Privacy.</p>
+    </div>
+  </footer>
+
+  <script>
+    function showTab(tabId) {
+      document.querySelectorAll('.tab-content-panel').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      
+      document.getElementById(tabId).classList.add('active');
+      event.target.classList.add('active');
+    }
+  </script>
+</body>
+</html>

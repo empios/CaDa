@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CADA Spotlight</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="vis-network.min.js"></script>
+</head>
+<body>
+  <div id="spotlight-container">
+    <!-- Spotlight Main Search Input Bar -->
+    <div id="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Wyszukaj semantycznie pliki lub zadaj pytanie..." autofocus autocomplete="off">
+      <button id="btn-mic" class="mic-btn" title="Wyszukiwanie głosowe">🎙️</button>
+      <div id="loading-spinner" class="spinner hidden"></div>
+      <span id="esc-hint">ESC</span>
+    </div>
+
+    <!-- Main Content Area (Hidden initially or transparent when empty) -->
+    <div id="content-panel" class="hidden">
+      <!-- Tabs Bar -->
+      <div id="tabs-bar">
+        <button class="tab-btn active" data-tab="search">🔍 Szukaj</button>
+        <button class="tab-btn" data-tab="rag">🧠 Asystent RAG</button>
+        <button class="tab-btn" data-tab="explorer">📁 Wirtualny Dysk</button>
+        <button class="tab-btn" data-tab="graph">🕸️ Graf Wiedzy</button>
+        <button class="tab-btn" data-tab="settings">⚙️ Ustawienia i Profil</button>
+      </div>
+
+      <!-- Content Split Grid (Left: Tab specific content; Right: Timeline & Recs) -->
+      <div id="main-grid">
+        <!-- Left Side: Tab Content -->
+        <div id="tab-content-area">
+          <!-- Search Tab -->
+          <div id="tab-search" class="tab-content active">
+            <div id="agent-proposal-container" class="hidden" style="background: rgba(33, 150, 243, 0.1); border: 1px solid #2196f3; border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+              <h3 style="margin-top: 0; color: #2196f3;">🤖 Propozycja Agenta CADA</h3>
+              <p class="weak" style="font-size: 13px;">Agent chce wykonać poniższe operacje. Zatwierdź je lub odrzuć.</p>
+              <div id="agent-proposal-list" style="margin-top: 12px; margin-bottom: 16px;"></div>
+              <div style="display: flex; gap: 8px;">
+                <button id="btn-agent-execute" class="btn" style="background-color: #4CAF50; color: white;">✔ Wykonaj Zmiany</button>
+                <button id="btn-agent-cancel" class="btn btn-secondary">✖ Odrzuć</button>
+              </div>
+            </div>
+            
+            <div id="search-results-list" class="scrollable">
+              <div class="empty-state">Wpisz frazę i kliknij Enter, aby przeszukać pliki semantycznie.<br>Wpisz <code>/agent [polecenie]</code> aby modyfikować pliki (np. zmieniać nazwy).</div>
+            </div>
+          </div>
+
+          <!-- RAG Tab -->
+          <div id="tab-rag" class="tab-content">
+            <div id="rag-container" class="scrollable">
+              <div class="empty-state">Wpisz pytanie w pasku wyszukiwania i naciśnij Enter, aby wygenerować lokalną odpowiedź RAG.</div>
+              
+              <!-- Cancel/Loading box -->
+              <div id="rag-loading-box" class="hidden" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 40px 20px; text-align: center;">
+                <div class="spinner"></div>
+                <span class="weak" style="font-size: 13px;">Generowanie lokalnej odpowiedzi RAG...</span>
+                <button id="btn-stop-rag" class="btn btn-secondary" style="padding: 4px 12px; font-size: 12px;">Zatrzymaj</button>
+              </div>
+
+              <div id="rag-answer-box" class="hidden">
+                <div class="rag-header">🧠 Odpowiedź od gemma4:e2b-it-qat</div>
+                <div id="rag-answer-text"></div>
+                <div class="rag-sources-header">Źródła:</div>
+                <div id="rag-sources-list"></div>
+                
+                <!-- RAG Action panel -->
+                <div class="rag-actions" style="display: flex; gap: 8px; margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 12px; align-items: center;">
+                  <button id="btn-copy-rag" class="btn btn-secondary" style="padding: 4px 12px; font-size: 12px;">📋 Kopiuj</button>
+                  <button id="btn-save-note" class="btn btn-secondary" style="padding: 4px 12px; font-size: 12px;">💾 Zapisz jako notatkę</button>
+                  <span id="rag-action-status" class="success-text hidden" style="font-size: 12px;"></span>
+                  <span id="rag-metrics-text" class="weak" style="font-size: 11px; margin-left: auto;"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Explorer Tab -->
+          <div id="tab-explorer" class="tab-content">
+            <div id="explorer-container" class="split-view">
+              <div id="explorer-sidebar" class="scrollable">
+                <ul id="explorer-folder-list">
+                  <div class="empty-state">Ładowanie folderów...</div>
+                </ul>
+              </div>
+              <div id="explorer-main" class="scrollable">
+                <div id="explorer-file-list">
+                  <div class="empty-state">Wybierz wirtualny folder (tag) z lewej strony, aby zobaczyć pliki.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Graph Tab -->
+          <div id="tab-graph" class="tab-content">
+            <div id="knowledge-graph-container" style="width: 100%; height: 100%;">
+              <div class="empty-state" id="graph-loading">Ładowanie Grafu Wiedzy...</div>
+            </div>
+          </div>
+
+          <!-- Settings & Profile Tab -->
+          <div id="tab-settings" class="tab-content">
+            <div id="settings-scroll" class="scrollable">
+              
+              <!-- Card 0: System Status -->
+              <div class="settings-card" id="status-dashboard-card">
+                <h3>🖥️ Status Systemu</h3>
+                <div class="status-grid">
+                  <div class="status-row">
+                    <span class="status-label">Demon CADA API:</span>
+                    <span id="status-badge-daemon" class="status-badge badge-pending">sprawdzanie...</span>
+                  </div>
+                  <div class="status-row">
+                    <span class="status-label">Dysk Wirtualny X: (WinFSP):</span>
+                    <span id="status-badge-vfs" class="status-badge badge-pending">sprawdzanie...</span>
+                  </div>
+                  <div class="status-row">
+                    <span class="status-label">Usługa Ollama:</span>
+                    <span id="status-badge-ollama" class="status-badge badge-pending">sprawdzanie...</span>
+                  </div>
+                  
+                  <div class="status-row-divider"></div>
+                  
+                  <div class="status-row model-row">
+                    <span class="status-label">Model Embedding (<code>embeddinggemma</code>):</span>
+                    <div class="model-action-group">
+                      <span id="status-badge-model-emb" class="status-badge badge-pending">sprawdzanie...</span>
+                      <button id="btn-pull-model-emb" class="btn-xs hidden">Pobierz</button>
+                    </div>
+                  </div>
+                  <div class="status-row model-row">
+                    <span class="status-label">Model RAG (<code>gemma4</code>):</span>
+                    <div class="model-action-group">
+                      <span id="status-badge-model-llm" class="status-badge badge-pending">sprawdzanie...</span>
+                      <button id="btn-pull-model-llm" class="btn-xs hidden">Pobierz</button>
+                    </div>
+                  </div>
+                </div>
+                
+                <!-- Model pull progress bar -->
+                <div id="model-pull-progress-container" class="hidden" style="margin-top: 12px; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 12px;">
+                  <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
+                    <span id="pull-progress-status" class="weak">Pobieranie modelu...</span>
+                    <span id="pull-progress-percent" class="badge-accent" style="margin-left: 0;">0%</span>
+                  </div>
+                  <div class="progress-bar-bg" style="background: rgba(255,255,255,0.06); height: 8px; border-radius: 4px; overflow: hidden; border: 1px solid var(--border-color);">
+                    <div id="pull-progress-bar" style="background: var(--accent-color); width: 0%; height: 100%; transition: width 0.3s ease;"></div>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Card 1: Main Config -->
+              <div class="settings-card">
+                <h3>⚙️ Konfiguracja Agenta</h3>
+                
+                <div class="form-group">
+                  <label for="settings-model">Model LLM (Ollama):</label>
+                  <select id="settings-model" class="select-dropdown">
+                    <option value="">Ładowanie modeli...</option>
+                  </select>
+                  <small>Wybierz zainstalowany lokalnie model Ollama do obsługi syntezy RAG.</small>
+                </div>
+
+                <div class="form-group">
+                  <label>Próg podobieństwa rekomendacji: <span id="val-rec" class="badge-accent">0.45</span></label>
+                  <input type="range" id="settings-rec-threshold" min="0" max="1" step="0.05">
+                  <small>Im wyższa wartość, tym bardziej dopasowane rekomendacje (domyślnie: 0.45).</small>
+                </div>
+
+                <div class="form-group">
+                  <label>Próg wyszukiwania RAG: <span id="val-search" class="badge-accent">0.25</span></label>
+                  <input type="range" id="settings-search-threshold" min="0" max="1" step="0.05">
+                  <small>Minimalne podobieństwo do zakwalifikowania pliku jako źródło kontekstu.</small>
+                </div>
+
+                <div class="form-group checkbox-group">
+                  <input type="checkbox" id="settings-rec-enabled">
+                  <label for="settings-rec-enabled">Włącz proaktywne rekomendacje semantyczne</label>
+                </div>
+
+                <div class="form-group checkbox-group">
+                  <input type="checkbox" id="settings-mmr-enabled">
+                  <label for="settings-mmr-enabled">Włącz dywersyfikację MMR dla RAG (zróżnicowanie kontekstu)</label>
+                </div>
+
+                <div class="form-group" id="group-mmr-lambda">
+                  <label>Współczynnik różnorodności MMR (λ): <span id="val-mmr-lambda" class="badge-accent">0.50</span></label>
+                  <input type="range" id="settings-mmr-lambda" min="0" max="1" step="0.05">
+                  <small>Niższa wartość promuje różnorodność tematów; wyższa promuje czyste podobieństwo do zapytania.</small>
+                </div>
+
+                <div class="form-group checkbox-group">
+                  <input type="checkbox" id="settings-qa-enabled">
+                  <label for="settings-qa-enabled">Włącz buforowanie pytań QA Cache (szybkie odpowiedzi)</label>
+                </div>
+
+                <div class="form-group" id="group-qa-threshold">
+                  <label>Próg dopasowania QA Cache: <span id="val-qa-threshold" class="badge-accent">0.85</span></label>
+                  <input type="range" id="settings-qa-threshold" min="0" max="1" step="0.05">
+                  <small>Im wyższa wartość, tym dokładniejsze musi być dopasowanie pytania, by użyć pamięci podręcznej.</small>
+                </div>
+
+                <div class="form-group checkbox-group">
+                  <input type="checkbox" id="settings-spd-enabled">
+                  <label for="settings-spd-enabled">Włącz syntezę wieloagentową (SPD-RAG)</label>
+                </div>
+
+                <div class="form-group checkbox-group">
+                  <input type="checkbox" id="settings-hybrid-enabled">
+                  <label for="settings-hybrid-enabled">Włącz wyszukiwanie hybrydowe (FTS5 + Wektory)</label>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <button id="save-settings-btn" class="btn">Zapisz ustawienia</button>
+                  <span id="settings-status-msg" class="success-text hidden">✔ Zapisano!</span>
+                </div>
+              </div>
+
+              <!-- Card 2: Theme Selector -->
+              <div class="settings-card">
+                <h3>🎨 Personalizacja Wyglądu</h3>
+                <div class="form-group">
+                  <label for="settings-theme">Motyw kolorystyczny:</label>
+                  <select id="settings-theme" class="select-dropdown">
+                    <option value="obsidian">Ciemny Obsidian (Teal)</option>
+                    <option value="sapphire">Niebieski Szafir</option>
+                    <option value="emerald">Szmaragdowy Las</option>
+                    <option value="amethyst">Ciemny Ametyst</option>
+                  </select>
+                  <small>Wybierz schemat barwny paska Spotlight i tła.</small>
+                </div>
+              </div>
+
+              <!-- Card 3: Model Context Protocol (MCP) -->
+              <div class="settings-card">
+                <h3>🔌 Integracja Model Context Protocol (MCP)</h3>
+                <p class="weak" style="margin-bottom: 12px;">Zarządzaj połączeniami z lokalnymi serwerami MCP, które rozszerzają bazę wiedzy CADA o zewnętrzne zasoby i narzędzia.</p>
+                
+                <!-- MCP Server list -->
+                <div id="mcp-servers-list" class="mcp-servers-list" style="margin-bottom: 16px;">
+                  <!-- Dynamically populated -->
+                  <div class="weak">Brak skonfigurowanych serwerów MCP.</div>
+                </div>
+
+                <!-- Add new server form toggle -->
+                <div style="margin-bottom: 12px;">
+                  <button id="mcp-toggle-add-form-btn" class="btn btn-secondary">➕ Dodaj serwer MCP</button>
+                </div>
+
+                <!-- Add new server form (hidden by default) -->
+                <div id="mcp-add-server-form" class="mcp-form hidden" style="border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; margin-bottom: 16px; background: rgba(0,0,0,0.15); display: flex; flex-direction: column; gap: 8px;">
+                  <div class="form-group" style="margin-bottom: 8px;">
+                    <label for="mcp-add-name">Nazwa serwera:</label>
+                    <input type="text" id="mcp-add-name" placeholder="np. weather, postgres, git">
+                  </div>
+                  <div class="form-group" style="margin-bottom: 8px;">
+                    <label for="mcp-add-command">Komenda (Executable):</label>
+                    <input type="text" id="mcp-add-command" placeholder="np. node, npx, python">
+                  </div>
+                  <div class="form-group" style="margin-bottom: 8px;">
+                    <label for="mcp-add-args">Argumenty (rozdzielone przecinkami):</label>
+                    <input type="text" id="mcp-add-args" placeholder="np. -y, @modelcontextprotocol/server-postgres, postgresql://localhost/db">
+                  </div>
+                  <div class="form-group" style="margin-bottom: 8px;">
+                    <label for="mcp-add-env">Zmienne środowiskowe (JSON string):</label>
+                    <input type="text" id="mcp-add-env" placeholder='np. {"API_KEY": "wartość"}' value="{}">
+                  </div>
+                  <div style="display: flex; gap: 8px; margin-top: 8px;">
+                    <button id="mcp-save-new-server-btn" class="btn">Zapisz serwer</button>
+                    <button id="mcp-cancel-new-server-btn" class="btn btn-secondary">Anuluj</button>
+                  </div>
+                </div>
+
+                <!-- Interactive Call Tool form (hidden by default, shown when clicking a tool) -->
+                <div id="mcp-call-tool-panel" class="mcp-form hidden" style="border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; margin-bottom: 16px; background: rgba(0,0,0,0.15);">
+                  <h4>⚙️ Testowanie Narzędzia: <span id="mcp-test-tool-title" class="badge-accent">tool</span></h4>
+                  <p class="weak" id="mcp-test-tool-desc" style="margin-bottom: 8px; font-size: 11px;"></p>
+                  <div class="form-group">
+                    <label for="mcp-test-tool-args">Argumenty (JSON):</label>
+                    <textarea id="mcp-test-tool-args" style="background: rgba(0, 0, 0, 0.25); border: 1px solid var(--border-color); border-radius: 6px; color: var(--text-primary); padding: 8px; font-size: 13px; font-family: monospace; height: 60px; outline: none; width: 100%; resize: vertical;" placeholder='{"param": "wartość"}'></textarea>
+                  </div>
+                  <div style="display: flex; gap: 8px; align-items: center;">
+                    <button id="mcp-run-tool-btn" class="btn">Wywołaj narzędzie</button>
+                    <button id="mcp-close-tool-panel-btn" class="btn btn-secondary">Zamknij</button>
+                    <div id="mcp-tool-spinner" class="spinner hidden"></div>
+                  </div>
+                  <div id="mcp-tool-result-box" class="hidden" style="margin-top: 10px;">
+                    <strong>Wynik wywołania:</strong>
+                    <pre id="mcp-tool-result-text" style="background: rgba(0, 0, 0, 0.35); padding: 8px; border-radius: 6px; font-size: 11px; margin-top: 4px; overflow-x: auto; white-space: pre-wrap; font-family: monospace;"></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Card 4: Behavioral Profile -->
+              <div class="settings-card">
+                <h3>🧠 Profil Behawioralny</h3>
+                <p class="weak" style="margin-bottom: 12px;">Profil behawioralny uczy się Twoich zainteresowań. Jest w pełni prywatny i zaszyfrowany lokalnie.</p>
+                <button id="refresh-profile-btn" class="btn btn-secondary">🔄 Odśwież dane</button>
+
+                <div id="profile-area" style="margin-top: 12px;">
+                  <div class="profile-section">
+                    <strong>Pamięć Semantyczna (Główne tematy):</strong>
+                    <div id="keywords-cloud" class="keywords-cloud"></div>
+                  </div>
+
+                  <div class="profile-section" style="margin-top: 12px;">
+                    <strong>Pamięć Proceduralna (Użycie plików):</strong>
+                    <div id="file-usage-list" class="file-list"></div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Side: Sidebar Recommendations & Timeline -->
+        <div id="sidebar-area">
+          <div class="sidebar-section">
+            <h4>💡 Rekomendacje</h4>
+            <div id="recommendations-list">
+              <div class="weak">Brak rekomendacji.</div>
+            </div>
+          </div>
+
+          <div class="sidebar-section border-top">
+            <h4>⏱️ Aktywność</h4>
+            <div id="timeline-list" class="scrollable">
+              <div class="weak">Brak historii.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Onboarding Panel (Full layout view when onboarding is not complete) -->
+    <div id="onboarding-panel" class="hidden">
+      <h2>🚀 Witamy w CADA</h2>
+      <div class="weak sub-header">Context-Aware Desktop Agent</div>
+
+      <!-- Onboarding Progress Dots -->
+      <div class="onboarding-steps-indicator">
+        <span class="dot active" data-step="0"></span>
+        <span class="dot" data-step="1"></span>
+        <span class="dot" data-step="2"></span>
+        <span class="dot" data-step="3"></span>
+      </div>
+
+      <div class="onboarding-divider"></div>
+
+      <!-- Onboarding Steps Content -->
+      <div id="onboarding-content">
+        <!-- Step 0: Welcome -->
+        <div class="onboarding-step active" id="onboarding-step-0">
+          <h3>Cel i Wizja CADA</h3>
+          <p>CADA to Twój w pełni prywatny (privacy-first) asystent, który łączy zaawansowane wyszukiwanie semantyczne z lokalną bazą wiedzy AI.</p>
+          
+          <div class="feature-card-grid">
+            <div class="feature-card">
+              <span class="card-icon">📂</span>
+              <strong>Dysk wirtualny X:</strong>
+              <p>Przenieś tam pliki (PDF, TXT), by CADA je automatycznie zaindeksowała i wektoryzowała.</p>
+            </div>
+            <div class="feature-card">
+              <span class="card-icon">🧠</span>
+              <strong>Asystent RAG:</strong>
+              <p>Zadawaj pytania bazując na treści plików za pomocą modelu gemma4.</p>
+            </div>
+            <div class="feature-card">
+              <span class="card-icon">⏱️</span>
+              <strong>Pamięć Behawioralna:</strong>
+              <p>CADA uczy się Twoich zainteresowań w celu inteligentnych rekomendacji.</p>
+            </div>
+          </div>
+          
+          <div class="onboarding-actions">
+            <button class="btn next-step-btn" data-next="1">Zaczynajmy! →</button>
+          </div>
+        </div>
+
+        <!-- Step 1: AI (Ollama & Models) Check -->
+        <div class="onboarding-step" id="onboarding-step-1">
+          <h3>Krok 1: Weryfikacja Lokalnych Modeli AI</h3>
+          <p>CADA wykorzystuje program Ollama do uruchamiania modeli językowych offline.</p>
+          
+          <div class="check-box">
+            <div class="check-item" id="check-ollama">
+              <span class="check-status">⏳</span>
+              <strong class="check-label">Usługa Ollama:</strong>
+              <span class="check-result">sprawdzanie...</span>
+            </div>
+            <div class="check-item" id="check-embedding">
+              <span class="check-status">⏳</span>
+              <strong class="check-label">Model embeddinggemma:latest:</strong>
+              <span class="check-result">sprawdzanie...</span>
+            </div>
+            <div class="check-item" id="check-llm">
+              <span class="check-status">⏳</span>
+              <strong class="check-label">Model gemma4:e2b-it-qat:</strong>
+              <span class="check-result">sprawdzanie...</span>
+            </div>
+          </div>
+
+          <div id="models-instructions" class="instruction-box hidden">
+            <strong>Instrukcja instalacji brakujących modeli:</strong>
+            <p>Uruchom terminal i wpisz poniższe polecenia:</p>
+            <div class="code-block">ollama pull embeddinggemma:latest</div>
+            <div class="code-block">ollama pull gemma4:e2b-it-qat</div>
+          </div>
+
+          <div class="onboarding-actions">
+            <button class="btn btn-secondary prev-step-btn" data-prev="0">← Wstecz</button>
+            <button class="btn btn-secondary refresh-checks-btn">🔄 Sprawdź ponownie</button>
+            <button class="btn next-step-btn" data-next="2" id="btn-next-step-1">Pomiń / Dalej →</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Daemon & VFS Check -->
+        <div class="onboarding-step" id="onboarding-step-2">
+          <h3>Krok 2: Stan Dysku Wirtualnego i API</h3>
+          <p>CADA potrzebuje działającego demona (silnika) w tle, aby zamontować dysk X:.</p>
+
+          <div class="check-box">
+            <div class="check-item" id="check-daemon">
+              <span class="check-status">⏳</span>
+              <strong class="check-label">Demon CADA API:</strong>
+              <span class="check-result">sprawdzanie...</span>
+            </div>
+            <div class="check-item" id="check-vfs">
+              <span class="check-status">⏳</span>
+              <strong class="check-label">Wirtualny dysk X: (WinFSP):</strong>
+              <span class="check-result">sprawdzanie...</span>
+            </div>
+          </div>
+
+          <div id="daemon-instructions" class="instruction-box hidden">
+            <strong>Wskazówka:</strong>
+            <p>Demon API i wirtualny dysk powinny uruchomić się automatycznie w ciągu kilku sekund. Spróbuj kliknąć "Sprawdź ponownie" lub zrestartować aplikację <code>cada.exe</code>.</p>
+          </div>
+
+          <div class="onboarding-actions">
+            <button class="btn btn-secondary prev-step-btn" data-prev="1">← Wstecz</button>
+            <button class="btn btn-secondary refresh-checks-btn">🔄 Sprawdź ponownie</button>
+            <button class="btn next-step-btn" data-next="3" id="btn-next-step-2">Pomiń / Dalej →</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Quick Start -->
+        <div class="onboarding-step" id="onboarding-step-3">
+          <h3>Krok 3: Szybki Start</h3>
+          <p>Twój asystent jest gotowy. Oto jak z niego korzystać:</p>
+          
+          <div class="instruction-list">
+            <div class="instruction-item">
+              <span class="num">1</span>
+              <span>Kopiuj dokumenty (TXT, PDF) na dysk <strong>X:\</strong>.</span>
+            </div>
+            <div class="instruction-item">
+              <span class="num">2</span>
+              <span>Używaj skrótu <strong>Ctrl+Alt+S</strong> do wywoływania i ukrywania tego paska.</span>
+            </div>
+            <div class="instruction-item">
+              <span class="num">3</span>
+              <span>Wyszukuj pliki semantycznie lub rozmawiaj z asystentem w karcie <strong>RAG</strong>.</span>
+            </div>
+          </div>
+
+          <div class="onboarding-actions">
+            <button class="btn btn-secondary prev-step-btn" data-prev="2">← Wstecz</button>
+            <button class="btn btn-finish" id="btn-finish-onboarding">🚀 Otwórz wyszukiwarkę</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

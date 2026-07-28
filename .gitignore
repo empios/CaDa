@@ -1,0 +1,9 @@
+/target
+/.cada_storage
+*.log
+daemon.log
+debug.txt
+/scratch
+whisper_example.rs
+.DS_Store
+Thumbs.db

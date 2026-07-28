@@ -1,0 +1,58 @@
+[package]
+name = "cada"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+thiserror = "1.0"
+rusqlite = { version = "0.40.0", features = ["bundled"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+reqwest = { version = "0.11", features = ["json", "blocking"] }
+axum = "0.7"
+tower-http = { version = "0.5", features = ["cors"] }
+turbovec = "0.8.0"
+notify = "6.1.1"
+similar = "3.1.1"
+chacha20poly1305 = "0.10"
+rand = "0.8"
+notify-rust = "4.0.0"
+open = "5.1.0"
+tauri = { version = "1.8", features = ["api-all", "global-shortcut", "system-tray", "icon-png", "icon-ico"] }
+pdf-extract = "0.7.0"
+candle-core = "0.8.0"
+candle-nn = "0.8.0"
+candle-transformers = "0.8.0"
+image = "0.24.7"
+tokenizers = "0.19.1"
+tokio-stream = "0.1.18"
+async-stream = "0.3.6"
+zip = { version = "0.6", default-features = false, features = ["deflate"] }
+symphonia = { version = "0.5.3", features = ["all"] }
+hf-hub = { version = "0.5.0", features = ["tokio"] }
+anyhow = "1.0.102"
+base64 = "0.22.1"
+
+[build-dependencies]
+tauri-build = "1.5"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+winfsp = "0.13.0+winfsp-2.1"
+winfsp-sys = "0.12.1+winfsp-2.1"
+windows = { version = "0.61.3", features = [
+    "Win32_Foundation",
+    "Win32_Storage_FileSystem",
+    "Storage",
+    "Storage_Streams",
+    "Graphics_Imaging",
+    "Media_Ocr",
+    "Data_Pdf",
+    "Foundation"
+] }
+windows-future = { version = "0.2.1", features = ["std"] }
+
+[target.'cfg(target_os = "windows")'.build-dependencies]
+winfsp = "0.13.0+winfsp-2.1"
